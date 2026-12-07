@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Shivakumar-Guhesh/vannam/blob/main/tokens/schema.json",
+  "title": "Vannam Color Token Schema",
+  "description": "Canonical semantic color token schema for Vannam Light and Dark theme variants. Strict key enforcement ensures both variants share identical token keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "name",
+    "mode",
+    "version",
+    "backgrounds",
+    "foregrounds",
+    "chrome",
+    "accents",
+    "diagnostics",
+    "diff",
+    "syntax",
+    "ansi"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path or URI to this JSON Schema file (typically './schema.json')."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable theme name (e.g., 'Vannam Light' or 'Vannam Dark')."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["light", "dark"],
+      "description": "Theme polarity: 'light' or 'dark'."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the token palette (e.g., '0.1.0')."
+    },
+    "backgrounds": {
+      "type": "object",
+      "description": "Surface and background elevation layers.",
+      "additionalProperties": false,
+      "required": ["canvas", "panel", "elevated", "selection", "highlight"],
+      "properties": {
+        "canvas": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Primary editor and terminal background surface."
+        },
+        "panel": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Sidebars, status bar, explorer trees, and secondary panes."
+        },
+        "elevated": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Floating surfaces such as popovers, tooltips, autocomplete menus, and dialogs."
+        },
+        "selection": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Selected text and active item highlight background (alpha supported)."
+        },
+        "highlight": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Current active line, hover row, and find-match background tint (alpha supported)."
+        }
+      }
+    },
+    "foregrounds": {
+      "type": "object",
+      "description": "Text and icon foreground hierarchy.",
+      "additionalProperties": false,
+      "required": ["primary", "muted", "subtle", "inverse"],
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Primary code, terminal text, and headings (target >= 7:1 WCAG contrast on canvas)."
+        },
+        "muted": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Secondary labels, inactive tabs, line numbers, and breadcrumbs."
+        },
+        "subtle": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Placeholders, disabled labels, ghost text, and quiet metadata."
+        },
+        "inverse": {
+          "$ref": "#/$defs/colorToken",
+          "description": "High-contrast text rendered on top of solid accent or badge fills."
+        }
+      }
+    },
+    "chrome": {
+      "type": "object",
+      "description": "UI chrome elements including borders, cursors, and scrollbars.",
+      "additionalProperties": false,
+      "required": ["border", "borderSubtle", "borderFocus", "cursor", "cursorText", "scrollbar"],
+      "properties": {
+        "border": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Standard borders separating panes, inputs, and toolbars."
+        },
+        "borderSubtle": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Soft dividers, indent guides, and subtle hairlines."
+        },
+        "borderFocus": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Focus ring and active input/pane border."
+        },
+        "cursor": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Editor caret and terminal cursor fill."
+        },
+        "cursorText": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Character color rendered underneath a block terminal cursor."
+        },
+        "scrollbar": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Scrollbar thumb color (alpha supported)."
+        }
+      }
+    },
+    "accents": {
+      "type": "object",
+      "description": "Interactive and brand accent colors.",
+      "additionalProperties": false,
+      "required": ["primary", "secondary", "subtle"],
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Primary interactive accent for active tabs, links, and primary controls."
+        },
+        "secondary": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Secondary accent for badges, active indicators, and auxiliary highlights."
+        },
+        "subtle": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Low-opacity accent tint for active list rows and focus washes (alpha supported)."
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "description": "Semantic status and diagnostic severity colors.",
+      "additionalProperties": false,
+      "required": ["error", "warn", "info", "ok"],
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Errors, failed checks, and critical diagnostic squiggles."
+        },
+        "warn": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Warnings and deprecation notices."
+        },
+        "info": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Informational diagnostics and hints."
+        },
+        "ok": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Success states and passing checks."
+        }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "description": "Git and version-control diff status colors.",
+      "additionalProperties": false,
+      "required": ["added", "modified", "deleted"],
+      "properties": {
+        "added": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Added lines, untracked files, and staged additions."
+        },
+        "modified": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Modified lines and changed files."
+        },
+        "deleted": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Deleted lines and removed files."
+        }
+      }
+    },
+    "syntax": {
+      "type": "object",
+      "description": "Language-agnostic syntax highlighting roles for code and SQL.",
+      "additionalProperties": false,
+      "required": [
+        "keyword",
+        "string",
+        "function",
+        "type",
+        "comment",
+        "constant",
+        "operator",
+        "number",
+        "variable",
+        "parameter",
+        "property",
+        "punctuation",
+        "tag",
+        "regex"
+      ],
+      "properties": {
+        "keyword": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Language and SQL keywords (e.g., if, return, const, SELECT, FROM)."
+        },
+        "string": {
+          "$ref": "#/$defs/colorToken",
+          "description": "String and character literals."
+        },
+        "function": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Function, method, and SQL scalar/aggregate function names."
+        },
+        "type": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Types, classes, interfaces, structs, and SQL data types/tables."
+        },
+        "comment": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Single-line, block, and documentation comments."
+        },
+        "constant": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Named constants, booleans, null/NULL, and enum members."
+        },
+        "operator": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Arithmetic, comparison, and logical operators (+, ===, AND)."
+        },
+        "number": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Integer, floating-point, and hex numeric literals."
+        },
+        "variable": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Local variables and general identifiers."
+        },
+        "parameter": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Function and method parameters."
+        },
+        "property": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Object properties, struct fields, and SQL column names."
+        },
+        "punctuation": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Brackets, braces, parentheses, commas, and semicolons."
+        },
+        "tag": {
+          "$ref": "#/$defs/colorToken",
+          "description": "HTML, JSX, and XML tag names."
+        },
+        "regex": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Regular expressions and string escape sequences."
+        }
+      }
+    },
+    "ansi": {
+      "type": "object",
+      "description": "Standard 16-color ANSI terminal palette.",
+      "additionalProperties": false,
+      "required": [
+        "black",
+        "red",
+        "green",
+        "yellow",
+        "blue",
+        "magenta",
+        "cyan",
+        "white",
+        "brightBlack",
+        "brightRed",
+        "brightGreen",
+        "brightYellow",
+        "brightBlue",
+        "brightMagenta",
+        "brightCyan",
+        "brightWhite"
+      ],
+      "properties": {
+        "black": { "$ref": "#/$defs/colorToken", "description": "ANSI 0 (normal black)." },
+        "red": { "$ref": "#/$defs/colorToken", "description": "ANSI 1 (normal red)." },
+        "green": { "$ref": "#/$defs/colorToken", "description": "ANSI 2 (normal green)." },
+        "yellow": { "$ref": "#/$defs/colorToken", "description": "ANSI 3 (normal yellow)." },
+        "blue": { "$ref": "#/$defs/colorToken", "description": "ANSI 4 (normal blue)." },
+        "magenta": { "$ref": "#/$defs/colorToken", "description": "ANSI 5 (normal magenta)." },
+        "cyan": { "$ref": "#/$defs/colorToken", "description": "ANSI 6 (normal cyan)." },
+        "white": { "$ref": "#/$defs/colorToken", "description": "ANSI 7 (normal white)." },
+        "brightBlack": { "$ref": "#/$defs/colorToken", "description": "ANSI 8 (bright black / dim text)." },
+        "brightRed": { "$ref": "#/$defs/colorToken", "description": "ANSI 9 (bright red)." },
+        "brightGreen": { "$ref": "#/$defs/colorToken", "description": "ANSI 10 (bright green)." },
+        "brightYellow": { "$ref": "#/$defs/colorToken", "description": "ANSI 11 (bright yellow)." },
+        "brightBlue": { "$ref": "#/$defs/colorToken", "description": "ANSI 12 (bright blue)." },
+        "brightMagenta": { "$ref": "#/$defs/colorToken", "description": "ANSI 13 (bright magenta)." },
+        "brightCyan": { "$ref": "#/$defs/colorToken", "description": "ANSI 14 (bright cyan)." },
+        "brightWhite": { "$ref": "#/$defs/colorToken", "description": "ANSI 15 (bright white)." }
+      }
+    }
+  },
+  "$defs": {
+    "colorToken": {
+      "type": "object",
+      "description": "Dual-format color token containing sRGB hex and perceptual OKLCH values.",
+      "additionalProperties": false,
+      "required": ["hex", "oklch"],
+      "properties": {
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
+          "description": "6-digit (#RRGGBB) or 8-digit (#RRGGBBAA) hex color."
+        },
+        "oklch": {
+          "type": "string",
+          "pattern": "^oklch\\(\\s*(0(\\.\\d+)?|1(\\.0+)?|\\d{1,3}(\\.\\d+)?%)\\s+\\d+(\\.\\d+)?\\s+\\d+(\\.\\d+)?(\\s*/\\s*(0(\\.\\d+)?|1(\\.0+)?|\\d{1,3}(\\.\\d+)?%))?\\s*\\)$",
+          "description": "CSS OKLCH color string, e.g., 'oklch(0.65 0.14 250)' or 'oklch(0.65 0.14 250 / 0.25)'."
+        }
+      }
+    }
+  }
+}
