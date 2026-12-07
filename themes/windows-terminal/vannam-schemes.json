@@ -1,0 +1,50 @@
+{
+  "schemes": [
+    {
+      "name": "Vannam Dark",
+      "background": "#1e1f1c",
+      "foreground": "#f8f8f2",
+      "cursorColor": "#f8f8f2",
+      "selectionBackground": "#383830",
+      "black": "#2b2c27",
+      "red": "#ff4030",
+      "green": "#a6e22e",
+      "yellow": "#f5c400",
+      "blue": "#60a5fa",
+      "purple": "#ae81ff",
+      "cyan": "#66d9ef",
+      "white": "#d8d8ce",
+      "brightBlack": "#787565",
+      "brightRed": "#ff6e5e",
+      "brightGreen": "#bef264",
+      "brightYellow": "#fff033",
+      "brightBlue": "#93c5fd",
+      "brightPurple": "#c9abff",
+      "brightCyan": "#99ebff",
+      "brightWhite": "#f8f8f2"
+    },
+    {
+      "name": "Vannam Light",
+      "background": "#ffffff",
+      "foreground": "#18181b",
+      "cursorColor": "#18181b",
+      "selectionBackground": "#dae6f9",
+      "black": "#18181b",
+      "red": "#b91c1c",
+      "green": "#075714",
+      "yellow": "#805b00",
+      "blue": "#0945b5",
+      "purple": "#6d28d9",
+      "cyan": "#006378",
+      "white": "#d4d4d8",
+      "brightBlack": "#52525b",
+      "brightRed": "#e81712",
+      "brightGreen": "#0c781d",
+      "brightYellow": "#9c6b00",
+      "brightBlue": "#2563eb",
+      "brightPurple": "#c026d3",
+      "brightCyan": "#007e99",
+      "brightWhite": "#ffffff"
+    }
+  ]
+}
