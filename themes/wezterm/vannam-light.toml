@@ -17,28 +17,29 @@ split = "#d4d4d8"
 compose_cursor = "#d10056"
 
 ansi = [
-  "#18181b",
-  "#b91c1c",
-  "#075714",
+  "#09090b",
+  "#e81712",
+  "#0e5f0e",
   "#805b00",
-  "#0945b5",
+  "#2648c7",
   "#6d28d9",
-  "#006378",
+  "#00615c",
   "#d4d4d8",
 ]
 brights = [
   "#52525b",
-  "#e81712",
-  "#0c781d",
+  "#b91c1c",
+  "#008214",
   "#9c6b00",
-  "#2563eb",
+  "#3b60f0",
   "#c026d3",
-  "#007e99",
+  "#00827c",
   "#ffffff",
 ]
 
 [colors.tab_bar]
 background = "#f3f4f6"
+inactive_tab_edge = "#e4e4e7"
 
 [colors.tab_bar.active_tab]
 bg_color = "#ffffff"

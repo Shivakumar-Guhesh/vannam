@@ -40,6 +40,58 @@ class TestThemeBuild(unittest.TestCase):
             actual_rel = {str(p.relative_to(out_dir)) for p in run1}
             self.assertEqual(actual_rel, expected_rel)
 
+    def test_wezterm_toml_matches_tokens(self) -> None:
+        import tomllib
+
+        dark = json.loads(build.TOKEN_PATHS["dark"].read_text(encoding="utf-8"))
+        light = json.loads(build.TOKEN_PATHS["light"].read_text(encoding="utf-8"))
+
+        for mode, data in (("dark", dark), ("light", light)):
+            toml_path = build.THEMES_DIR / "wezterm" / f"vannam-{mode}.toml"
+            parsed = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+            colors = parsed["colors"]
+
+            self.assertEqual(parsed["metadata"]["name"], data["name"])
+            self.assertEqual(colors["background"], data["backgrounds"]["canvas"]["hex"])
+            self.assertEqual(
+                colors["foreground"], data["foregrounds"]["primary"]["hex"]
+            )
+            self.assertEqual(colors["cursor_bg"], data["chrome"]["cursor"]["hex"])
+            self.assertEqual(colors["cursor_fg"], data["chrome"]["cursorText"]["hex"])
+            self.assertEqual(colors["split"], data["chrome"]["border"]["hex"])
+            self.assertEqual(
+                colors["tab_bar"]["background"], data["backgrounds"]["panel"]["hex"]
+            )
+
+            expected_ansi = [
+                data["ansi"][k]["hex"]
+                for k in (
+                    "black",
+                    "red",
+                    "green",
+                    "yellow",
+                    "blue",
+                    "magenta",
+                    "cyan",
+                    "white",
+                )
+            ]
+            expected_brights = [
+                data["ansi"][k]["hex"]
+                for k in (
+                    "brightBlack",
+                    "brightRed",
+                    "brightGreen",
+                    "brightYellow",
+                    "brightBlue",
+                    "brightMagenta",
+                    "brightCyan",
+                    "brightWhite",
+                )
+            ]
+            self.assertEqual(colors["ansi"], expected_ansi)
+            self.assertEqual(colors["brights"], expected_brights)
+
     def test_missing_semantic_token_raises_build_error(self) -> None:
         dark = json.loads(build.TOKEN_PATHS["dark"].read_text(encoding="utf-8"))
         light = json.loads(build.TOKEN_PATHS["light"].read_text(encoding="utf-8"))

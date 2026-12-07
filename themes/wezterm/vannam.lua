@@ -4,24 +4,25 @@ local M = {}
 M.schemes = {
   ["Vannam Dark"] = {
     foreground = "#f8f8f2",
-    background = "#1e1f1c",
+    background = "#1a1a1a",
     cursor_bg = "#f8f8f2",
-    cursor_fg = "#1e1f1c",
+    cursor_fg = "#1a1a1a",
     cursor_border = "#f8f8f2",
     selection_fg = "#f8f8f2",
-    selection_bg = "#383830",
-    scrollbar_thumb = "#414036",
+    selection_bg = "#363630",
+    scrollbar_thumb = "#3e3d35",
     split = "#3a3b34",
     compose_cursor = "#ff4384",
-    ansi = { "#2b2c27", "#ff4030", "#a6e22e", "#f5c400", "#60a5fa", "#ae81ff", "#66d9ef", "#d8d8ce" },
-    brights = { "#787565", "#ff6e5e", "#bef264", "#fff033", "#93c5fd", "#c9abff", "#99ebff", "#f8f8f2" },
+    ansi = { "#262626", "#ff4030", "#a6e22e", "#f5c400", "#9d65ff", "#f54298", "#32d4df", "#deded4" },
+    brights = { "#787565", "#ff6e5e", "#bef264", "#fff033", "#b299ff", "#ff7ab8", "#7ef2f7", "#ffffff" },
     tab_bar = {
-      background = "#171815",
-      active_tab = { bg_color = "#1e1f1c", fg_color = "#f8f8f2", intensity = "Bold" },
-      inactive_tab = { bg_color = "#171815", fg_color = "#a8a89d" },
-      inactive_tab_hover = { bg_color = "#282924", fg_color = "#f8f8f2" },
-      new_tab = { bg_color = "#171815", fg_color = "#a8a89d" },
-      new_tab_hover = { bg_color = "#ff4384", fg_color = "#171815" },
+      background = "#121212",
+      inactive_tab_edge = "#2c2d27",
+      active_tab = { bg_color = "#1a1a1a", fg_color = "#f8f8f2", intensity = "Bold" },
+      inactive_tab = { bg_color = "#121212", fg_color = "#a8a89d" },
+      inactive_tab_hover = { bg_color = "#242424", fg_color = "#f8f8f2" },
+      new_tab = { bg_color = "#121212", fg_color = "#a8a89d" },
+      new_tab_hover = { bg_color = "#ff4384", fg_color = "#121212" },
     },
   },
   ["Vannam Light"] = {
@@ -35,10 +36,11 @@ M.schemes = {
     scrollbar_thumb = "#d0d0d3",
     split = "#d4d4d8",
     compose_cursor = "#d10056",
-    ansi = { "#18181b", "#b91c1c", "#075714", "#805b00", "#0945b5", "#6d28d9", "#006378", "#d4d4d8" },
-    brights = { "#52525b", "#e81712", "#0c781d", "#9c6b00", "#2563eb", "#c026d3", "#007e99", "#ffffff" },
+    ansi = { "#09090b", "#e81712", "#0e5f0e", "#805b00", "#2648c7", "#6d28d9", "#00615c", "#d4d4d8" },
+    brights = { "#52525b", "#b91c1c", "#008214", "#9c6b00", "#3b60f0", "#c026d3", "#00827c", "#ffffff" },
     tab_bar = {
       background = "#f3f4f6",
+      inactive_tab_edge = "#e4e4e7",
       active_tab = { bg_color = "#ffffff", fg_color = "#18181b", intensity = "Bold" },
       inactive_tab = { bg_color = "#f3f4f6", fg_color = "#52525b" },
       inactive_tab_hover = { bg_color = "#f8f9fb", fg_color = "#18181b" },
@@ -48,19 +50,70 @@ M.schemes = {
   },
 }
 
+M.window_frames = {
+  ["Vannam Dark"] = {
+    active_titlebar_bg = "#121212",
+    inactive_titlebar_bg = "#121212",
+    active_titlebar_fg = "#f8f8f2",
+    inactive_titlebar_fg = "#a8a89d",
+    active_titlebar_border_bottom = "#2c2d27",
+    inactive_titlebar_border_bottom = "#2c2d27",
+    button_fg = "#a8a89d",
+    button_bg = "#121212",
+    button_hover_fg = "#f8f8f2",
+    button_hover_bg = "#242424",
+  },
+  ["Vannam Light"] = {
+    active_titlebar_bg = "#f3f4f6",
+    inactive_titlebar_bg = "#f3f4f6",
+    active_titlebar_fg = "#18181b",
+    inactive_titlebar_fg = "#52525b",
+    active_titlebar_border_bottom = "#e4e4e7",
+    inactive_titlebar_border_bottom = "#e4e4e7",
+    button_fg = "#52525b",
+    button_bg = "#f3f4f6",
+    button_hover_fg = "#18181b",
+    button_hover_bg = "#f8f9fb",
+  },
+}
+
+function M.get_appearance()
+  local ok, wezterm = pcall(require, "wezterm")
+  if ok and wezterm and wezterm.gui and wezterm.gui.get_appearance then
+    return wezterm.gui.get_appearance()
+  end
+  return "Dark"
+end
+
 function M.scheme_for_appearance(appearance)
-  if appearance and appearance:find("Dark") then
+  local value = appearance or M.get_appearance()
+  if type(value) == "string" and value:lower():find("dark") then
     return "Vannam Dark"
   end
   return "Vannam Light"
 end
 
-function M.apply_to_config(config, appearance)
+function M.apply_to_config(config, opts)
+  local scheme_name
+  if type(opts) == "string" then
+    scheme_name = M.scheme_for_appearance(opts)
+  elseif type(opts) == "table" and opts.mode then
+    scheme_name = (opts.mode == "light") and "Vannam Light" or "Vannam Dark"
+  else
+    local appearance = type(opts) == "table" and opts.appearance or nil
+    scheme_name = M.scheme_for_appearance(appearance)
+  end
+
   config.color_schemes = config.color_schemes or {}
   for name, scheme in pairs(M.schemes) do
     config.color_schemes[name] = scheme
   end
-  config.color_scheme = M.scheme_for_appearance(appearance)
+  config.color_scheme = scheme_name
+
+  config.window_frame = config.window_frame or {}
+  for k, v in pairs(M.window_frames[scheme_name]) do
+    config.window_frame[k] = v
+  end
 end
 
 return M

@@ -6,57 +6,58 @@ origin_url = "https://github.com/Shivakumar-Guhesh/vannam"
 
 [colors]
 foreground = "#f8f8f2"
-background = "#1e1f1c"
+background = "#1a1a1a"
 cursor_bg = "#f8f8f2"
-cursor_fg = "#1e1f1c"
+cursor_fg = "#1a1a1a"
 cursor_border = "#f8f8f2"
 selection_fg = "#f8f8f2"
-selection_bg = "#383830"
-scrollbar_thumb = "#414036"
+selection_bg = "#363630"
+scrollbar_thumb = "#3e3d35"
 split = "#3a3b34"
 compose_cursor = "#ff4384"
 
 ansi = [
-  "#2b2c27",
+  "#262626",
   "#ff4030",
   "#a6e22e",
   "#f5c400",
-  "#60a5fa",
-  "#ae81ff",
-  "#66d9ef",
-  "#d8d8ce",
+  "#9d65ff",
+  "#f54298",
+  "#32d4df",
+  "#deded4",
 ]
 brights = [
   "#787565",
   "#ff6e5e",
   "#bef264",
   "#fff033",
-  "#93c5fd",
-  "#c9abff",
-  "#99ebff",
-  "#f8f8f2",
+  "#b299ff",
+  "#ff7ab8",
+  "#7ef2f7",
+  "#ffffff",
 ]
 
 [colors.tab_bar]
-background = "#171815"
+background = "#121212"
+inactive_tab_edge = "#2c2d27"
 
 [colors.tab_bar.active_tab]
-bg_color = "#1e1f1c"
+bg_color = "#1a1a1a"
 fg_color = "#f8f8f2"
 intensity = "Bold"
 
 [colors.tab_bar.inactive_tab]
-bg_color = "#171815"
+bg_color = "#121212"
 fg_color = "#a8a89d"
 
 [colors.tab_bar.inactive_tab_hover]
-bg_color = "#282924"
+bg_color = "#242424"
 fg_color = "#f8f8f2"
 
 [colors.tab_bar.new_tab]
-bg_color = "#171815"
+bg_color = "#121212"
 fg_color = "#a8a89d"
 
 [colors.tab_bar.new_tab_hover]
 bg_color = "#ff4384"
-fg_color = "#171815"
+fg_color = "#121212"
