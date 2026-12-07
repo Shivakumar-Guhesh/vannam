@@ -103,12 +103,12 @@
   },
   "diff": {
     "added": {
-      "hex": "#a6e22e",
-      "oklch": "oklch(0.8414 0.2044 127.3)"
+      "hex": "#9eff1f",
+      "oklch": "oklch(0.9046 0.2456 132.2)"
     },
     "modified": {
-      "hex": "#e6db74",
-      "oklch": "oklch(0.8792 0.1255 103.2)"
+      "hex": "#ffea00",
+      "oklch": "oklch(0.9249 0.1944 102.9)"
     },
     "deleted": {
       "hex": "#ff4030",
@@ -121,8 +121,8 @@
       "oklch": "oklch(0.6752 0.2259 5.0)"
     },
     "string": {
-      "hex": "#e6db74",
-      "oklch": "oklch(0.8792 0.1255 103.2)"
+      "hex": "#f7df1e",
+      "oklch": "oklch(0.8959 0.1823 101.2)"
     },
     "function": {
       "hex": "#a6e22e",
@@ -187,8 +187,8 @@
       "oklch": "oklch(0.8414 0.2044 127.3)"
     },
     "yellow": {
-      "hex": "#e6db74",
-      "oklch": "oklch(0.8792 0.1255 103.2)"
+      "hex": "#f5c400",
+      "oklch": "oklch(0.8396 0.1716 90.4)"
     },
     "blue": {
       "hex": "#60a5fa",
@@ -219,8 +219,8 @@
       "oklch": "oklch(0.8972 0.1786 126.7)"
     },
     "brightYellow": {
-      "hex": "#fff199",
-      "oklch": "oklch(0.9502 0.1096 100.4)"
+      "hex": "#fff033",
+      "oklch": "oklch(0.9382 0.1877 104.6)"
     },
     "brightBlue": {
       "hex": "#93c5fd",
