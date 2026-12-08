@@ -336,6 +336,36 @@ class TestThemeBuild(unittest.TestCase):
         with self.assertRaises(build.BuildError):
             build.verify_rendered_output("test.toml", 'background = "{{canvas}}"')
 
+    def test_vscode_extension_manifest_is_valid(self) -> None:
+        ext_dir = build.THEMES_DIR / "vscode"
+        manifest = json.loads((ext_dir / "package.json").read_text(encoding="utf-8"))
+
+        for field in (
+            "name",
+            "displayName",
+            "description",
+            "version",
+            "publisher",
+            "license",
+            "engines",
+            "repository",
+            "icon",
+            "contributes",
+        ):
+            self.assertIn(field, manifest)
+
+        self.assertTrue((ext_dir / manifest["icon"]).is_file())
+        self.assertTrue((ext_dir / "README.md").is_file())
+        self.assertTrue((ext_dir / "LICENSE").is_file())
+        self.assertTrue((ext_dir / ".vscodeignore").is_file())
+
+        themes = manifest["contributes"]["themes"]
+        by_label = {entry["label"]: entry for entry in themes}
+        self.assertEqual(by_label["Vannam Dark"]["uiTheme"], "vs-dark")
+        self.assertEqual(by_label["Vannam Light"]["uiTheme"], "vs")
+        for entry in themes:
+            self.assertTrue((ext_dir / entry["path"]).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

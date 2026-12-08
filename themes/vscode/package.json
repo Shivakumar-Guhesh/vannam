@@ -1,0 +1,52 @@
+{
+  "name": "vannam",
+  "displayName": "Vannam",
+  "description": "Unified Light and Dark color theme inspired by Monokai Soda, with a pure white Light mode and matching terminal palette.",
+  "version": "0.1.0",
+  "publisher": "shivakumar-guhesh",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "color-theme",
+    "dark",
+    "light",
+    "monokai",
+    "vannam"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1a1a1a",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shivakumar-Guhesh/vannam.git"
+  },
+  "homepage": "https://github.com/Shivakumar-Guhesh/vannam#readme",
+  "bugs": {
+    "url": "https://github.com/Shivakumar-Guhesh/vannam/issues"
+  },
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Vannam Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/vannam-dark-color-theme.json"
+      },
+      {
+        "label": "Vannam Light",
+        "uiTheme": "vs",
+        "path": "./themes/vannam-light-color-theme.json"
+      }
+    ]
+  }
+}
