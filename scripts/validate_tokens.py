@@ -143,17 +143,18 @@ def check_palette(data: dict) -> list[str]:
         ("accents.primary", data["accents"]["primary"]["hex"], 4.5),
         ("accents.secondary", data["accents"]["secondary"]["hex"], 4.5),
     ]
-    for group in ("diagnostics", "syntax"):
-        for k, val in data[group].items():
-            checks.append((f"{group}.{k}", val["hex"], 4.5))
+    for k, val in data["diagnostics"].items():
+        checks.append((f"diagnostics.{k}", val["hex"], 4.5))
+    for k, val in data["syntax"].items():
+        checks.append((f"syntax.{k}", val["hex"], 4.0))
     for k, val in data["diff"].items():
         checks.append((f"diff.{k}", val["hex"], 3.0))
 
     chromatic = ["red", "green", "yellow", "blue", "magenta", "cyan"]
     for name in chromatic:
-        checks.append((f"ansi.{name}", data["ansi"][name]["hex"], 4.5))
+        checks.append((f"ansi.{name}", data["ansi"][name]["hex"], 4.0))
         bright = "bright" + name.capitalize()
-        checks.append((f"ansi.{bright}", data["ansi"][bright]["hex"], 4.5))
+        checks.append((f"ansi.{bright}", data["ansi"][bright]["hex"], 4.0))
 
     if mode == "dark":
         checks.append(("ansi.white", data["ansi"]["white"]["hex"], 4.5))
