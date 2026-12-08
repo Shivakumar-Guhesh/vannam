@@ -121,8 +121,8 @@
       "oklch": "oklch(0.5507 0.2203 9.1)"
     },
     "string": {
-      "hex": "#a66d00",
-      "oklch": "oklch(0.5810 0.1236 73.2)"
+      "hex": "#c2410c",
+      "oklch": "oklch(0.5534 0.1739 38.4)"
     },
     "function": {
       "hex": "#0d871e",
@@ -153,8 +153,8 @@
       "oklch": "oklch(0.2103 0.0059 285.9)"
     },
     "parameter": {
-      "hex": "#c2410c",
-      "oklch": "oklch(0.5534 0.1739 38.4)"
+      "hex": "#6d28d9",
+      "oklch": "oklch(0.4907 0.2412 292.6)"
     },
     "property": {
       "hex": "#0956d6",
@@ -169,8 +169,8 @@
       "oklch": "oklch(0.5507 0.2203 9.1)"
     },
     "regex": {
-      "hex": "#c2410c",
-      "oklch": "oklch(0.5534 0.1739 38.4)"
+      "hex": "#a66d00",
+      "oklch": "oklch(0.5810 0.1236 73.2)"
     }
   },
   "ansi": {
