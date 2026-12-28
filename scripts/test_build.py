@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Unit tests verifying THM-129 acceptance criteria for scripts/build.py."""
+"""Unit tests verifying build outputs across WezTerm, Windows Terminal, VS Code, and DBeaver."""
 
 from __future__ import annotations
 
 import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -24,7 +25,7 @@ class TestThemeBuild(unittest.TestCase):
             run1 = build.generate_artifacts(themes_dir=out_dir)
             run2 = build.generate_artifacts(themes_dir=out_dir)
 
-            self.assertEqual(len(run1), 8)
+            self.assertEqual(len(run1), 10)
             self.assertEqual(run1, run2)
 
             expected_rel = {
@@ -36,6 +37,8 @@ class TestThemeBuild(unittest.TestCase):
                 "vscode/themes/vannam-light-color-theme.json",
                 "dbeaver/vannam-dark.epf",
                 "dbeaver/vannam-light.epf",
+                "dbeaver/vannam-dark.css",
+                "dbeaver/vannam-light.css",
             }
             actual_rel = {str(p.relative_to(out_dir)) for p in run1}
             self.assertEqual(actual_rel, expected_rel)
@@ -187,6 +190,211 @@ class TestThemeBuild(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
 
+    def test_windows_terminal_schemes_match_tokens(self) -> None:
+        dark = json.loads(build.TOKEN_PATHS["dark"].read_text(encoding="utf-8"))
+        light = json.loads(build.TOKEN_PATHS["light"].read_text(encoding="utf-8"))
+
+        wt_path = build.THEMES_DIR / "windows-terminal" / "vannam-schemes.json"
+        payload = json.loads(wt_path.read_text(encoding="utf-8"))
+
+        self.assertIn("schemes", payload)
+        self.assertIsInstance(payload["schemes"], list)
+        self.assertEqual(len(payload["schemes"]), 2)
+
+        by_name = {s["name"]: s for s in payload["schemes"]}
+        self.assertEqual(set(by_name.keys()), {"Vannam Dark", "Vannam Light"})
+
+        required_keys = {
+            "name",
+            "background",
+            "foreground",
+            "cursorColor",
+            "selectionBackground",
+            "black",
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "purple",
+            "cyan",
+            "white",
+            "brightBlack",
+            "brightRed",
+            "brightGreen",
+            "brightYellow",
+            "brightBlue",
+            "brightPurple",
+            "brightCyan",
+            "brightWhite",
+        }
+        opaque_hex_re = re.compile(r"^#[0-9a-f]{6}$")
+
+        for data in (dark, light):
+            scheme = by_name[data["name"]]
+            self.assertEqual(set(scheme.keys()), required_keys)
+            canvas = data["backgrounds"]["canvas"]["hex"]
+
+            for key, val in scheme.items():
+                if key != "name":
+                    self.assertRegex(
+                        val,
+                        opaque_hex_re,
+                        msg=f"Windows Terminal '{data['name']}.{key}' must be opaque #rrggbb",
+                    )
+
+            self.assertEqual(scheme["background"], canvas)
+            self.assertEqual(
+                scheme["foreground"], data["foregrounds"]["primary"]["hex"]
+            )
+            self.assertEqual(scheme["cursorColor"], data["chrome"]["cursor"]["hex"])
+            self.assertEqual(
+                scheme["selectionBackground"],
+                build.composite_over(data["backgrounds"]["selection"]["hex"], canvas),
+            )
+
+            ansi_map = {
+                "black": "black",
+                "red": "red",
+                "green": "green",
+                "yellow": "yellow",
+                "blue": "blue",
+                "purple": "magenta",
+                "cyan": "cyan",
+                "white": "white",
+                "brightBlack": "brightBlack",
+                "brightRed": "brightRed",
+                "brightGreen": "brightGreen",
+                "brightYellow": "brightYellow",
+                "brightBlue": "brightBlue",
+                "brightPurple": "brightMagenta",
+                "brightCyan": "brightCyan",
+                "brightWhite": "brightWhite",
+            }
+            for wt_key, token_key in ansi_map.items():
+                self.assertEqual(scheme[wt_key], data["ansi"][token_key]["hex"])
+
+    def test_dbeaver_epf_and_css_match_tokens(self) -> None:
+        dark = json.loads(build.TOKEN_PATHS["dark"].read_text(encoding="utf-8"))
+        light = json.loads(build.TOKEN_PATHS["light"].read_text(encoding="utf-8"))
+
+        for mode, data in (("dark", dark), ("light", light)):
+            epf_path = build.THEMES_DIR / "dbeaver" / f"vannam-{mode}.epf"
+            epf_text = epf_path.read_text(encoding="utf-8")
+            prefs: dict[str, str] = {}
+            for line in epf_text.splitlines():
+                if not line.strip() or line.lstrip().startswith("#"):
+                    continue
+                k, v = line.split("=", 1)
+                prefs[k] = v
+
+            self.assertEqual(prefs["file_export_version"], "3.0")
+            expected_themeid = (
+                "org.eclipse.e4.ui.css.theme.e4_dark"
+                if mode == "dark"
+                else "org.eclipse.e4.ui.css.theme.e4_default"
+            )
+            self.assertEqual(
+                prefs["/instance/org.eclipse.e4.ui.css.swt.theme/themeid"],
+                expected_themeid,
+            )
+
+            canvas = data["backgrounds"]["canvas"]["hex"]
+            panel = data["backgrounds"]["panel"]["hex"]
+            fg_pri = data["foregrounds"]["primary"]["hex"]
+
+            self.assertEqual(
+                prefs[
+                    "/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Background"
+                ],
+                build.to_rgb_csv(canvas, canvas),
+            )
+            self.assertEqual(
+                prefs[
+                    "/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Foreground"
+                ],
+                build.to_rgb_csv(fg_pri, canvas),
+            )
+            self.assertEqual(
+                prefs[
+                    "/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionBackground"
+                ],
+                build.to_rgb_csv(data["backgrounds"]["selection"]["hex"], canvas),
+            )
+            self.assertEqual(
+                prefs["/instance/org.eclipse.ui.editors/currentLineColor"],
+                build.to_rgb_csv(data["backgrounds"]["highlight"]["hex"], canvas),
+            )
+
+            # SQL Editor ColorDefinitions (stored in org.eclipse.ui.workbench)
+            wb = "/instance/org.eclipse.ui.workbench"
+
+            self.assertEqual(
+                prefs["/instance/org.jkiss.dbeaver.core/SQLEditor.format.boldKeywords"],
+                "false",
+            )
+            self.assertEqual(
+                prefs[
+                    f"{wb}/org.jkiss.dbeaver.ui.customColorOverride.org.jkiss.dbeaver.sql.editor.color.keyword.foreground"
+                ],
+                build.to_rgb_csv(data["syntax"]["keyword"]["hex"], canvas),
+            )
+            self.assertEqual(
+                prefs[
+                    f"{wb}/{expected_themeid}.org.jkiss.dbeaver.sql.editor.color.keyword.foreground"
+                ],
+                build.to_rgb_csv(data["syntax"]["keyword"]["hex"], canvas),
+            )
+            self.assertEqual(
+                prefs[
+                    f"{wb}/org.jkiss.dbeaver.ui.editors.data.grid.color.background.even"
+                ],
+                build.to_rgb_csv(canvas, canvas),
+            )
+
+            for sql_key, token_group, token_key in (
+                ("text.background", "backgrounds", "canvas"),
+                ("text.foreground", "foregrounds", "primary"),
+                ("keyword.foreground", "syntax", "keyword"),
+                ("string.foreground", "syntax", "string"),
+                ("function.foreground", "syntax", "function"),
+                ("number.foreground", "syntax", "number"),
+                ("comment.foreground", "syntax", "comment"),
+                ("datatype.foreground", "syntax", "type"),
+                ("parameter.foreground", "syntax", "parameter"),
+                ("semanticError.foreground", "diagnostics", "error"),
+                ("table.foreground", "syntax", "type"),
+                ("column.foreground", "syntax", "property"),
+            ):
+                self.assertEqual(
+                    prefs[f"{wb}/org.jkiss.dbeaver.sql.editor.color.{sql_key}"],
+                    build.to_rgb_csv(data[token_group][token_key]["hex"], canvas),
+                )
+
+            # Result Grid ColorDefinitions (stored in org.eclipse.ui.workbench)
+            for rs_key, token_group, token_key in (
+                ("selection.background", "backgrounds", "selection"),
+                ("selection.foreground", "foregrounds", "primary"),
+                ("cell.odd.background", "backgrounds", "panel"),
+                ("header.background", "backgrounds", "panel"),
+                ("header.foreground", "foregrounds", "primary"),
+                ("null.foreground", "foregrounds", "subtle"),
+                ("numeric.foreground", "syntax", "number"),
+                ("string.foreground", "syntax", "string"),
+            ):
+                self.assertEqual(
+                    prefs[f"{wb}/org.jkiss.dbeaver.sql.resultset.color.{rs_key}"],
+                    build.to_rgb_csv(data[token_group][token_key]["hex"], canvas),
+                )
+
+            # CSS artifact
+            css_path = build.THEMES_DIR / "dbeaver" / f"vannam-{mode}.css"
+            css_text = css_path.read_text(encoding="utf-8")
+            self.assertEqual(css_text.count("{"), css_text.count("}"))
+            self.assertIn(canvas, css_text)
+            self.assertIn(panel, css_text)
+            self.assertIn(fg_pri, css_text)
+            self.assertIn(data["accents"]["primary"]["hex"], css_text)
+
     def test_vscode_themes_match_tokens_and_wezterm_terminal(self) -> None:
         dark = json.loads(build.TOKEN_PATHS["dark"].read_text(encoding="utf-8"))
         light = json.loads(build.TOKEN_PATHS["light"].read_text(encoding="utf-8"))
@@ -208,7 +416,6 @@ class TestThemeBuild(unittest.TestCase):
             colors = theme["colors"]
             canvas = data["backgrounds"]["canvas"]["hex"]
 
-            # Workbench surfaces, brackets, diffs, and diagnostics
             for key in (
                 "activityBar.background",
                 "sideBar.background",
@@ -225,7 +432,6 @@ class TestThemeBuild(unittest.TestCase):
             ):
                 self.assertIn(key, colors)
 
-            # Integrated terminal exact parity with WezTerm
             self.assertEqual(colors["terminal.background"], canvas)
             self.assertEqual(
                 colors["terminal.foreground"], data["foregrounds"]["primary"]["hex"]
@@ -276,7 +482,6 @@ class TestThemeBuild(unittest.TestCase):
             for vscode_key, token_key in ansi_map.items():
                 self.assertEqual(colors[vscode_key], data["ansi"][token_key]["hex"])
 
-            # TextMate scopes cover TS/JS, Python, SQL, JSON, YAML, Markdown
             all_scopes = {
                 scope
                 for rule in theme["tokenColors"]
@@ -291,6 +496,7 @@ class TestThemeBuild(unittest.TestCase):
                 "support.class.component",
                 "string.quoted.docstring",
                 "constant.other.table-name.sql",
+                "string.quoted.double.sql",
                 "support.type.property-name",
                 "entity.name.tag.yaml",
                 "markup.heading",
@@ -300,7 +506,6 @@ class TestThemeBuild(unittest.TestCase):
             ):
                 self.assertIn(expected_scope, all_scopes)
 
-            # Semantic tokens
             sem = theme["semanticTokenColors"]
             for sem_key in (
                 "keyword",

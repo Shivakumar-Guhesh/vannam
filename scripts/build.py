@@ -524,7 +524,6 @@ def render_vscode_json(data: dict) -> str:
             "breadcrumb.activeSelectionForeground": ac_pri,
             "breadcrumbPicker.background": elevated,
             # Editor Surface & Highlights
-            # Editor Surface & Highlights
             "editor.background": canvas,
             "editor.foreground": fg_pri,
             "editorCursor.foreground": cursor,
@@ -858,6 +857,14 @@ def render_vscode_json(data: dict) -> str:
                 "settings": {"foreground": pr},
             },
             {
+                "name": "SQL Double-Quoted Identifiers",
+                "scope": [
+                    "string.quoted.double.sql",
+                    "string.quoted.double.sql punctuation.definition.string",
+                ],
+                "settings": {"foreground": pr},
+            },
+            {
                 "name": "SQL Constants",
                 "scope": ["constant.language.sql"],
                 "settings": {"foreground": cn},
@@ -1020,6 +1027,8 @@ def render_vscode_json(data: dict) -> str:
 def render_dbeaver_epf(data: dict) -> str:
     canvas = tok(data, "backgrounds", "canvas")
     panel = tok(data, "backgrounds", "panel")
+    elevated = tok(data, "backgrounds", "elevated")
+    gutter = tok(data, "backgrounds", "gutter")
     highlight = tok(data, "backgrounds", "highlight")
     selection = tok(data, "backgrounds", "selection")
 
@@ -1027,7 +1036,39 @@ def render_dbeaver_epf(data: dict) -> str:
     fg_mut = tok(data, "foregrounds", "muted")
     fg_sub = tok(data, "foregrounds", "subtle")
 
+    border = tok(data, "chrome", "border")
+    border_sub = tok(data, "chrome", "borderSubtle")
+
+    ac_pri = tok(data, "accents", "primary")
+    ac_sec = tok(data, "accents", "secondary")
+    ac_sub = tok(data, "accents", "subtle")
+
+    d_err = tok(data, "diagnostics", "error")
+    d_wrn = tok(data, "diagnostics", "warn")
+    d_inf = tok(data, "diagnostics", "info")
+
+    df_add = composite_over(tok(data, "diff", "added"), canvas)
+    df_mod = composite_over(tok(data, "diff", "modified"), canvas)
+    df_del = composite_over(tok(data, "diff", "deleted"), canvas)
+
+    # Soft tinted cell backgrounds so primary foreground text stays legible.
+    grid_add_bg = to_rgb_csv(f"{df_add}38", canvas)
+    grid_mod_bg = to_rgb_csv(f"{df_mod}38", canvas)
+    grid_del_bg = to_rgb_csv(f"{df_del}38", canvas)
+    grid_err_bg = to_rgb_csv(f"{composite_over(d_err, canvas)}38", canvas)
+
+    eclipse_theme_id = (
+        "org.eclipse.e4.ui.css.theme.e4_dark"
+        if data["mode"] == "dark"
+        else "org.eclipse.e4.ui.css.theme.e4_default"
+    )
+
     entries = {
+        # Portable Eclipse E4 workbench Light/Dark chrome selection
+        "/instance/org.eclipse.e4.ui.css.swt.theme/themeid": eclipse_theme_id,
+        # Disable bold SQL keywords by default to match VS Code
+        "/instance/org.jkiss.dbeaver.core/SQLEditor.format.boldKeywords": "false",
+        # Eclipse Text Editor base colors
         "/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.Background": to_rgb_csv(
             canvas, canvas
         ),
@@ -1044,50 +1085,247 @@ def render_dbeaver_epf(data: dict) -> str:
             fg_pri, canvas
         ),
         "/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.SelectionForeground.SystemDefault": "false",
+        "/instance/org.eclipse.ui.editors/AbstractTextEditor.Color.FindScope": to_rgb_csv(
+            ac_sub, canvas
+        ),
         "/instance/org.eclipse.ui.editors/currentLineColor": to_rgb_csv(
             highlight, canvas
         ),
         "/instance/org.eclipse.ui.editors/lineNumberColor": to_rgb_csv(fg_mut, canvas),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.command.foreground": to_rgb_csv(
-            tok(data, "syntax", "property"), canvas
+        "/instance/org.eclipse.ui.editors/hyperlinkColor": to_rgb_csv(ac_sec, canvas),
+        "/instance/org.eclipse.ui.editors/hyperlinkColor.SystemDefault": "false",
+        "/instance/org.eclipse.ui.editors/printMarginColor": to_rgb_csv(
+            border_sub, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.comment.foreground": to_rgb_csv(
-            tok(data, "syntax", "comment"), canvas
+        "/instance/org.eclipse.ui.editors/matchingBracketsColor": to_rgb_csv(
+            ac_sec, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.datatype.foreground": to_rgb_csv(
-            tok(data, "syntax", "type"), canvas
+        "/instance/org.eclipse.ui.editors/errorIndicationColor": to_rgb_csv(
+            d_err, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.delimiter.foreground": to_rgb_csv(
-            tok(data, "syntax", "punctuation"), canvas
+        "/instance/org.eclipse.ui.editors/warningIndicationColor": to_rgb_csv(
+            d_wrn, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.error.foreground": to_rgb_csv(
-            tok(data, "diagnostics", "error"), canvas
+        "/instance/org.eclipse.ui.editors/infoIndicationColor": to_rgb_csv(
+            d_inf, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.function.foreground": to_rgb_csv(
-            tok(data, "syntax", "function"), canvas
+        "/instance/org.eclipse.ui.editors/searchResultIndicationColor": to_rgb_csv(
+            ac_sub, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.keyword.foreground": to_rgb_csv(
-            tok(data, "syntax", "keyword"), canvas
+        "/instance/org.eclipse.ui.editors/occurrenceIndicationColor": to_rgb_csv(
+            highlight, canvas
         ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.multiline_comment.foreground": to_rgb_csv(
-            tok(data, "syntax", "comment"), canvas
-        ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.number.foreground": to_rgb_csv(
-            tok(data, "syntax", "number"), canvas
-        ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.parameter.foreground": to_rgb_csv(
-            tok(data, "syntax", "parameter"), canvas
-        ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.string.foreground": to_rgb_csv(
-            tok(data, "syntax", "string"), canvas
-        ),
-        "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.text.foreground": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "/instance/org.jkiss.dbeaver.ui.editors.data/org.jkiss.dbeaver.ui.editors.data.grid.color.background.odd": to_rgb_csv(
-            panel, canvas
+        "/instance/org.eclipse.ui.editors/writeOccurrenceIndicationColor": to_rgb_csv(
+            ac_sub, canvas
         ),
     }
+
+    wb = "/instance/org.eclipse.ui.workbench"
+    workbench_colors = {
+        # DBeaver General UI ColorDefinitions
+        "org.jkiss.dbeaver.ui.general.accent": to_rgb_csv(ac_pri, canvas),
+        "org.jkiss.dbeaver.ui.general.color.warning.foreground": to_rgb_csv(
+            d_wrn, canvas
+        ),
+        "org.jkiss.dbeaver.ui.general.color.error.foreground": to_rgb_csv(
+            d_err, canvas
+        ),
+        "org.jkiss.dbeaver.color.readOnly.foreground": to_rgb_csv(fg_mut, canvas),
+        # DBeaver SQL Editor ColorDefinitions
+        "org.jkiss.dbeaver.sql.editor.color.text.background": to_rgb_csv(
+            canvas, canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.text.foreground": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.disabled.background": to_rgb_csv(
+            panel, canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.keyword.foreground": to_rgb_csv(
+            tok(data, "syntax", "keyword"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.datatype.foreground": to_rgb_csv(
+            tok(data, "syntax", "type"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.function.foreground": to_rgb_csv(
+            tok(data, "syntax", "function"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.string.foreground": to_rgb_csv(
+            tok(data, "syntax", "string"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.number.foreground": to_rgb_csv(
+            tok(data, "syntax", "number"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.comment.foreground": to_rgb_csv(
+            tok(data, "syntax", "comment"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.delimiter.foreground": to_rgb_csv(
+            tok(data, "syntax", "punctuation"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.command.foreground": to_rgb_csv(
+            tok(data, "syntax", "property"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.parameter.foreground": to_rgb_csv(
+            tok(data, "syntax", "parameter"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.table.foreground": to_rgb_csv(
+            tok(data, "syntax", "type"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.table.alias.foreground": to_rgb_csv(
+            tok(data, "syntax", "parameter"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.column.foreground": to_rgb_csv(
+            tok(data, "syntax", "property"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.column.derived.foreground": to_rgb_csv(
+            tok(data, "syntax", "variable"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.schema.foreground": to_rgb_csv(
+            tok(data, "syntax", "type"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.composite.field.foreground": to_rgb_csv(
+            tok(data, "syntax", "property"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.sqlVariable.foreground": to_rgb_csv(
+            tok(data, "syntax", "constant"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.editor.color.semanticError.foreground": to_rgb_csv(
+            d_err, canvas
+        ),
+        # DBeaver Result Grid ColorDefinitions (legacy sql.resultset + 26.x data.grid)
+        "org.jkiss.dbeaver.sql.resultset.color.selection.background": to_rgb_csv(
+            selection, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.selection.foreground": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.cell.odd.background": to_rgb_csv(
+            panel, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.preview.background": to_rgb_csv(
+            elevated, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.cell.modified.background": grid_mod_bg,
+        "org.jkiss.dbeaver.sql.resultset.color.cell.error.background": grid_err_bg,
+        "org.jkiss.dbeaver.sql.resultset.color.cell.new.background": grid_add_bg,
+        "org.jkiss.dbeaver.sql.resultset.color.cell.deleted.background": grid_del_bg,
+        "org.jkiss.dbeaver.sql.resultset.color.cell.readonly.background": to_rgb_csv(
+            gutter, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.cell.matched.background": to_rgb_csv(
+            ac_sub, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.lines.normal": to_rgb_csv(
+            border_sub, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.lines.selected": to_rgb_csv(
+            border, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.header.background": to_rgb_csv(
+            panel, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.header.foreground": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.header.selected.background": to_rgb_csv(
+            elevated, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.header.border": to_rgb_csv(
+            border, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.null.foreground": to_rgb_csv(
+            fg_sub, canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.binary.foreground": to_rgb_csv(
+            tok(data, "syntax", "regex"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.boolean.foreground": to_rgb_csv(
+            tok(data, "syntax", "constant"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.datetime.foreground": to_rgb_csv(
+            tok(data, "syntax", "type"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.numeric.foreground": to_rgb_csv(
+            tok(data, "syntax", "number"), canvas
+        ),
+        "org.jkiss.dbeaver.sql.resultset.color.string.foreground": to_rgb_csv(
+            tok(data, "syntax", "string"), canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.added": grid_add_bg,
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.deleted": grid_del_bg,
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.even": to_rgb_csv(
+            canvas, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.header": to_rgb_csv(
+            panel, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.modified": grid_mod_bg,
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.null": to_rgb_csv(
+            elevated, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.odd": to_rgb_csv(
+            panel, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.readonly": to_rgb_csv(
+            gutter, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.selected": to_rgb_csv(
+            selection, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.header": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.null": to_rgb_csv(
+            fg_sub, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.odd": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.selected": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.ui.editors.data.grid.color.lines": to_rgb_csv(
+            border_sub, canvas
+        ),
+        # DBeaver ER Diagram ColorDefinitions
+        "org.jkiss.dbeaver.erd.diagram.background": to_rgb_csv(canvas, canvas),
+        "org.jkiss.dbeaver.erd.diagram.foreground": to_rgb_csv(fg_pri, canvas),
+        "org.jkiss.dbeaver.erd.diagram.entity.name.foreground": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.erd.diagram.attributes.background": to_rgb_csv(
+            canvas, canvas
+        ),
+        "org.jkiss.dbeaver.erd.diagram.attributes.foreground": to_rgb_csv(
+            fg_pri, canvas
+        ),
+        "org.jkiss.dbeaver.erd.diagram.search.highlighting": to_rgb_csv(ac_sub, canvas),
+        "org.jkiss.dbeaver.erd.diagram.fk.highlighting": to_rgb_csv(ac_sec, canvas),
+        "org.jkiss.dbeaver.erd.diagram.notes.foreground": to_rgb_csv(fg_pri, canvas),
+        "org.jkiss.dbeaver.erd.diagram.notes.background": to_rgb_csv(elevated, canvas),
+        "org.jkiss.dbeaver.erd.diagram.lines.foreground": to_rgb_csv(border, canvas),
+        "org.jkiss.dbeaver.erd.diagram.entity.regular.background": to_rgb_csv(
+            elevated, canvas
+        ),
+        "org.jkiss.dbeaver.erd.diagram.entity.primary.background": to_rgb_csv(
+            panel, canvas
+        ),
+        # DBeaver Navigator ColorDefinitions
+        "org.jkiss.dbeaver.ui.navigator.node.foreground": to_rgb_csv(fg_pri, canvas),
+        "org.jkiss.dbeaver.ui.navigator.node.new.background": grid_add_bg,
+        "org.jkiss.dbeaver.ui.navigator.node.modified.background": grid_mod_bg,
+        "org.jkiss.dbeaver.ui.navigator.node.transient.foreground": to_rgb_csv(
+            fg_mut, canvas
+        ),
+    }
+
+    for color_key, rgb_csv in workbench_colors.items():
+        entries[f"{wb}/{color_key}"] = rgb_csv
+        entries[f"{wb}/org.jkiss.dbeaver.ui.customColorOverride.{color_key}"] = rgb_csv
+        entries[f"{wb}/{eclipse_theme_id}.{color_key}"] = rgb_csv
 
     lines = [
         f"# Generated by scripts/build.py for {data['name']} — do not edit manually.",
@@ -1096,6 +1334,110 @@ def render_dbeaver_epf(data: dict) -> str:
     for k in sorted(entries):
         lines.append(f"{k}={entries[k]}")
     return "\n".join(lines) + "\n"
+
+
+def render_dbeaver_css(data: dict) -> str:
+    canvas = tok(data, "backgrounds", "canvas")
+    panel = tok(data, "backgrounds", "panel")
+    elevated = tok(data, "backgrounds", "elevated")
+    selection_opaque = composite_over(tok(data, "backgrounds", "selection"), canvas)
+    highlight_opaque = composite_over(tok(data, "backgrounds", "highlight"), canvas)
+
+    fg_pri = tok(data, "foregrounds", "primary")
+    fg_mut = tok(data, "foregrounds", "muted")
+    fg_sub = tok(data, "foregrounds", "subtle")
+
+    border = tok(data, "chrome", "border")
+    border_sub = tok(data, "chrome", "borderSubtle")
+    ac_pri = tok(data, "accents", "primary")
+    ac_sub_opaque = composite_over(tok(data, "accents", "subtle"), canvas)
+
+    return f"""/* Generated by scripts/build.py for {data['name']} — do not edit manually. */
+/* Eclipse E4 SWT CSS overrides for DBeaver workbench chrome, SQL editor, and result grids. */
+
+MTrimmedWindow,
+Shell,
+Composite,
+MPart,
+MTrimBar,
+ToolBar {{
+  background-color: {panel};
+  color: {fg_pri};
+}}
+
+SashForm {{
+  background-color: {border_sub};
+}}
+
+MPartStack,
+CTabFolder {{
+  background-color: {panel};
+  color: {fg_mut};
+  swt-tab-outline: {border};
+  swt-outer-keyline-color: {border_sub};
+  swt-selected-tab-fill: {canvas};
+}}
+
+CTabItem {{
+  background-color: {panel};
+  color: {fg_mut};
+}}
+
+CTabItem:selected {{
+  background-color: {canvas};
+  color: {fg_pri};
+  swt-selected-tab-highlight: {ac_pri};
+}}
+
+Tree,
+Table,
+List {{
+  background-color: {canvas};
+  color: {fg_pri};
+  swt-lines-visible: true;
+}}
+
+Tree:selected,
+Table:selected,
+List:selected {{
+  background-color: {selection_opaque};
+  color: {fg_pri};
+}}
+
+Tree:hover,
+Table:hover {{
+  background-color: {highlight_opaque};
+}}
+
+StyledText {{
+  background-color: {canvas};
+  color: {fg_pri};
+}}
+
+Text,
+Combo,
+Spinner {{
+  background-color: {elevated};
+  color: {fg_pri};
+}}
+
+Text:disabled,
+Combo:disabled,
+Label:disabled {{
+  color: {fg_sub};
+}}
+
+Button {{
+  background-color: {elevated};
+  color: {fg_pri};
+}}
+
+Button:checked,
+ToolItem:checked {{
+  background-color: {ac_sub_opaque};
+  color: {fg_pri};
+}}
+"""
 
 
 def verify_rendered_output(rel_path: str, content: str) -> None:
@@ -1110,6 +1452,22 @@ def verify_rendered_output(rel_path: str, content: str) -> None:
             json.loads(content)
         except json.JSONDecodeError as exc:
             raise BuildError(f"Generated invalid JSON in {rel_path}: {exc}") from exc
+    elif rel_path.endswith(".css"):
+        if not content.strip() or content.count("{") == 0:
+            raise BuildError(f"Generated empty or invalid CSS in {rel_path}")
+        if content.count("{") != content.count("}"):
+            raise BuildError(f"Unbalanced braces in generated CSS {rel_path}")
+    elif rel_path.endswith(".epf"):
+        lines = [
+            line
+            for line in content.splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        if "file_export_version=3.0" not in lines:
+            raise BuildError(f"Missing file_export_version=3.0 in {rel_path}")
+        for line in lines:
+            if "=" not in line:
+                raise BuildError(f"Invalid EPF line in {rel_path}: {line!r}")
 
 
 def generate_artifacts(
@@ -1146,6 +1504,8 @@ def generate_artifacts(
         / "vannam-light-color-theme.json": render_vscode_json(light),
         themes_dir / "dbeaver" / "vannam-dark.epf": render_dbeaver_epf(dark),
         themes_dir / "dbeaver" / "vannam-light.epf": render_dbeaver_epf(light),
+        themes_dir / "dbeaver" / "vannam-dark.css": render_dbeaver_css(dark),
+        themes_dir / "dbeaver" / "vannam-light.css": render_dbeaver_css(light),
     }
 
     for out_path, content in outputs.items():

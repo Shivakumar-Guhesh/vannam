@@ -472,6 +472,16 @@
       }
     },
     {
+      "name": "SQL Double-Quoted Identifiers",
+      "scope": [
+        "string.quoted.double.sql",
+        "string.quoted.double.sql punctuation.definition.string"
+      ],
+      "settings": {
+        "foreground": "#0956d6"
+      }
+    },
+    {
       "name": "SQL Constants",
       "scope": [
         "constant.language.sql"
