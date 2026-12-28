@@ -7,7 +7,7 @@
     "focusBorder": "#66d9ef",
     "foreground": "#f8f8f2",
     "disabledForeground": "#787565",
-    "selection.background": "#49483e99",
+    "selection.background": "#4a6491b3",
     "descriptionForeground": "#a8a89d",
     "errorForeground": "#ff4030",
     "widget.border": "#3a3b34",
@@ -111,15 +111,17 @@
     "editorCursor.foreground": "#f8f8f2",
     "editorCursor.background": "#1a1a1a",
     "editor.lineHighlightBackground": "#282828",
-    "editor.selectionBackground": "#49483e99",
-    "editor.inactiveSelectionBackground": "#282828",
-    "editor.selectionHighlightBackground": "#282828",
+    "editor.selectionBackground": "#4a6491b3",
+    "editor.inactiveSelectionBackground": "#3c4e6e80",
+    "editor.selectionHighlightBackground": "#3c4e6e55",
     "editor.wordHighlightBackground": "#282828",
     "editor.wordHighlightStrongBackground": "#ff438429",
     "editor.findMatchBackground": "#ff438429",
     "editor.findMatchBorder": "#ff4384",
     "editor.findMatchHighlightBackground": "#282828",
-    "editorLineNumber.foreground": "#787565",
+    "editorGutter.background": "#161616",
+    "editorGutter.foldingControlForeground": "#a8a89d",
+    "editorLineNumber.foreground": "#a8a89d",
     "editorLineNumber.activeForeground": "#f8f8f2",
     "editorIndentGuide.background1": "#2c2d27",
     "editorIndentGuide.activeBackground1": "#3a3b34",
@@ -135,7 +137,7 @@
     "editorBracketHighlight.foreground2": "#fd971f",
     "editorBracketHighlight.foreground3": "#ae81ff",
     "editorBracketHighlight.foreground4": "#a6e22e",
-    "editorBracketHighlight.foreground5": "#78dce8",
+    "editorBracketHighlight.foreground5": "#5ea9ff",
     "editorBracketHighlight.foreground6": "#ff4384",
     "editorBracketHighlight.unexpectedBracket.foreground": "#ff4030",
     "editorError.foreground": "#ff4030",
@@ -240,7 +242,7 @@
     "terminal.foreground": "#f8f8f2",
     "terminalCursor.foreground": "#f8f8f2",
     "terminalCursor.background": "#1a1a1a",
-    "terminal.selectionBackground": "#363630",
+    "terminal.selectionBackground": "#3c4e6e",
     "terminal.selectionForeground": "#f8f8f2",
     "terminal.inactiveSelectionBackground": "#282828",
     "terminal.findMatchBackground": "#ff438429",
@@ -294,14 +296,23 @@
       }
     },
     {
-      "name": "Keyword & Storage",
+      "name": "Keyword & Modifier",
       "scope": [
         "keyword",
-        "storage.type",
         "storage.modifier"
       ],
       "settings": {
         "foreground": "#ff4384"
+      }
+    },
+    {
+      "name": "Storage Type (Blue)",
+      "scope": [
+        "storage.type",
+        "storage.type.sql"
+      ],
+      "settings": {
+        "foreground": "#5ea9ff"
       }
     },
     {
@@ -334,7 +345,7 @@
         "punctuation.section.embedded"
       ],
       "settings": {
-        "foreground": "#f7df1e"
+        "foreground": "#f272d0"
       }
     },
     {
@@ -375,16 +386,14 @@
       }
     },
     {
-      "name": "Type, Class, JSX Component & SQL Table",
+      "name": "Type, Class, JSX Component",
       "scope": [
         "entity.name.type",
         "entity.name.class",
         "support.type",
         "support.class",
         "entity.other.inherited-class",
-        "support.class.component",
-        "constant.other.table-name.sql",
-        "constant.other.database-name.sql"
+        "support.class.component"
       ],
       "settings": {
         "foreground": "#66d9ef"
@@ -410,19 +419,87 @@
       }
     },
     {
-      "name": "Property, Object Key, JSON/YAML Key & SQL Column",
+      "name": "Property, Object Key, JSON/YAML Key",
       "scope": [
         "variable.other.property",
         "variable.other.object.property",
         "meta.object-literal.key",
         "support.type.property-name",
         "entity.other.attribute-name",
-        "entity.name.tag.yaml",
-        "constant.other.column-name.sql",
-        "variable.other.sql"
+        "entity.name.tag.yaml"
       ],
       "settings": {
-        "foreground": "#78dce8"
+        "foreground": "#5ea9ff"
+      }
+    },
+    {
+      "name": "SQL Functions",
+      "scope": [
+        "support.function.sql",
+        "support.function.scalar.sql",
+        "support.function.aggregate.sql",
+        "support.function.string.sql",
+        "support.function.date.sql",
+        "support.function.math.sql"
+      ],
+      "settings": {
+        "foreground": "#a6e22e"
+      }
+    },
+    {
+      "name": "SQL Tables & Schemas",
+      "scope": [
+        "constant.other.table-name.sql",
+        "constant.other.database-name.sql",
+        "variable.other.table-name.sql",
+        "entity.name.type.sql",
+        "entity.name.section.sql",
+        "support.other.namespace.sql"
+      ],
+      "settings": {
+        "foreground": "#66d9ef"
+      }
+    },
+    {
+      "name": "SQL Columns",
+      "scope": [
+        "constant.other.column-name.sql",
+        "variable.other.sql",
+        "support.other.column-name.sql"
+      ],
+      "settings": {
+        "foreground": "#5ea9ff"
+      }
+    },
+    {
+      "name": "SQL Constants",
+      "scope": [
+        "constant.language.sql"
+      ],
+      "settings": {
+        "foreground": "#ae81ff"
+      }
+    },
+    {
+      "name": "SQL Parameters & Placeholders",
+      "scope": [
+        "variable.parameter.sql",
+        "constant.other.placeholder.sql"
+      ],
+      "settings": {
+        "foreground": "#b299ff"
+      }
+    },
+    {
+      "name": "SQL Operators",
+      "scope": [
+        "keyword.operator.star.sql",
+        "keyword.operator.comparison.sql",
+        "keyword.operator.logical.sql",
+        "keyword.operator.math.sql"
+      ],
+      "settings": {
+        "foreground": "#ff4384"
       }
     },
     {
@@ -434,7 +511,7 @@
         "punctuation.definition.alias.yaml"
       ],
       "settings": {
-        "foreground": "#f7df1e"
+        "foreground": "#f272d0"
       }
     },
     {
@@ -605,11 +682,11 @@
     "variable.readonly": "#ae81ff",
     "variable.defaultLibrary": "#ae81ff",
     "parameter": "#b299ff",
-    "property": "#78dce8",
-    "property.declaration": "#78dce8",
-    "property.readonly": "#78dce8",
-    "event": "#78dce8",
-    "regexp": "#f7df1e",
+    "property": "#5ea9ff",
+    "property.declaration": "#5ea9ff",
+    "property.readonly": "#5ea9ff",
+    "event": "#5ea9ff",
+    "regexp": "#f272d0",
     "*.deprecated": {
       "strikethrough": true
     }

@@ -7,7 +7,7 @@
     "focusBorder": "#0956d6",
     "foreground": "#18181b",
     "disabledForeground": "#71717a",
-    "selection.background": "#0956d626",
+    "selection.background": "#0956d633",
     "descriptionForeground": "#52525b",
     "errorForeground": "#e01515",
     "widget.border": "#d4d4d8",
@@ -111,15 +111,17 @@
     "editorCursor.foreground": "#18181b",
     "editorCursor.background": "#ffffff",
     "editor.lineHighlightBackground": "#0956d612",
-    "editor.selectionBackground": "#0956d626",
-    "editor.inactiveSelectionBackground": "#0956d612",
-    "editor.selectionHighlightBackground": "#0956d612",
+    "editor.selectionBackground": "#0956d633",
+    "editor.inactiveSelectionBackground": "#ceddf780",
+    "editor.selectionHighlightBackground": "#ceddf755",
     "editor.wordHighlightBackground": "#0956d612",
     "editor.wordHighlightStrongBackground": "#d100561f",
     "editor.findMatchBackground": "#d100561f",
     "editor.findMatchBorder": "#d10056",
     "editor.findMatchHighlightBackground": "#0956d612",
-    "editorLineNumber.foreground": "#71717a",
+    "editorGutter.background": "#f5f6f8",
+    "editorGutter.foldingControlForeground": "#52525b",
+    "editorLineNumber.foreground": "#52525b",
     "editorLineNumber.activeForeground": "#18181b",
     "editorIndentGuide.background1": "#e4e4e7",
     "editorIndentGuide.activeBackground1": "#d4d4d8",
@@ -240,7 +242,7 @@
     "terminal.foreground": "#18181b",
     "terminalCursor.foreground": "#18181b",
     "terminalCursor.background": "#ffffff",
-    "terminal.selectionBackground": "#dae6f9",
+    "terminal.selectionBackground": "#ceddf7",
     "terminal.selectionForeground": "#18181b",
     "terminal.inactiveSelectionBackground": "#0956d612",
     "terminal.findMatchBackground": "#d100561f",
@@ -294,14 +296,23 @@
       }
     },
     {
-      "name": "Keyword & Storage",
+      "name": "Keyword & Modifier",
       "scope": [
         "keyword",
-        "storage.type",
         "storage.modifier"
       ],
       "settings": {
         "foreground": "#d10056"
+      }
+    },
+    {
+      "name": "Storage Type (Blue)",
+      "scope": [
+        "storage.type",
+        "storage.type.sql"
+      ],
+      "settings": {
+        "foreground": "#0956d6"
       }
     },
     {
@@ -334,7 +345,7 @@
         "punctuation.section.embedded"
       ],
       "settings": {
-        "foreground": "#a66d00"
+        "foreground": "#b81ca8"
       }
     },
     {
@@ -375,16 +386,14 @@
       }
     },
     {
-      "name": "Type, Class, JSX Component & SQL Table",
+      "name": "Type, Class, JSX Component",
       "scope": [
         "entity.name.type",
         "entity.name.class",
         "support.type",
         "support.class",
         "entity.other.inherited-class",
-        "support.class.component",
-        "constant.other.table-name.sql",
-        "constant.other.database-name.sql"
+        "support.class.component"
       ],
       "settings": {
         "foreground": "#007791"
@@ -410,19 +419,87 @@
       }
     },
     {
-      "name": "Property, Object Key, JSON/YAML Key & SQL Column",
+      "name": "Property, Object Key, JSON/YAML Key",
       "scope": [
         "variable.other.property",
         "variable.other.object.property",
         "meta.object-literal.key",
         "support.type.property-name",
         "entity.other.attribute-name",
-        "entity.name.tag.yaml",
-        "constant.other.column-name.sql",
-        "variable.other.sql"
+        "entity.name.tag.yaml"
       ],
       "settings": {
         "foreground": "#0956d6"
+      }
+    },
+    {
+      "name": "SQL Functions",
+      "scope": [
+        "support.function.sql",
+        "support.function.scalar.sql",
+        "support.function.aggregate.sql",
+        "support.function.string.sql",
+        "support.function.date.sql",
+        "support.function.math.sql"
+      ],
+      "settings": {
+        "foreground": "#0d871e"
+      }
+    },
+    {
+      "name": "SQL Tables & Schemas",
+      "scope": [
+        "constant.other.table-name.sql",
+        "constant.other.database-name.sql",
+        "variable.other.table-name.sql",
+        "entity.name.type.sql",
+        "entity.name.section.sql",
+        "support.other.namespace.sql"
+      ],
+      "settings": {
+        "foreground": "#007791"
+      }
+    },
+    {
+      "name": "SQL Columns",
+      "scope": [
+        "constant.other.column-name.sql",
+        "variable.other.sql",
+        "support.other.column-name.sql"
+      ],
+      "settings": {
+        "foreground": "#0956d6"
+      }
+    },
+    {
+      "name": "SQL Constants",
+      "scope": [
+        "constant.language.sql"
+      ],
+      "settings": {
+        "foreground": "#7c2ae8"
+      }
+    },
+    {
+      "name": "SQL Parameters & Placeholders",
+      "scope": [
+        "variable.parameter.sql",
+        "constant.other.placeholder.sql"
+      ],
+      "settings": {
+        "foreground": "#6d28d9"
+      }
+    },
+    {
+      "name": "SQL Operators",
+      "scope": [
+        "keyword.operator.star.sql",
+        "keyword.operator.comparison.sql",
+        "keyword.operator.logical.sql",
+        "keyword.operator.math.sql"
+      ],
+      "settings": {
+        "foreground": "#d10056"
       }
     },
     {
@@ -434,7 +511,7 @@
         "punctuation.definition.alias.yaml"
       ],
       "settings": {
-        "foreground": "#a66d00"
+        "foreground": "#b81ca8"
       }
     },
     {
@@ -609,7 +686,7 @@
     "property.declaration": "#0956d6",
     "property.readonly": "#0956d6",
     "event": "#0956d6",
-    "regexp": "#a66d00",
+    "regexp": "#b81ca8",
     "*.deprecated": {
       "strikethrough": true
     }

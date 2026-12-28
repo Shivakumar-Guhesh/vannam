@@ -16,9 +16,13 @@
       "hex": "#242424",
       "oklch": "oklch(0.2603 0.0000 0.0)"
     },
+    "gutter": {
+      "hex": "#161616",
+      "oklch": "oklch(0.2002 0.0000 0.0)"
+    },
     "selection": {
-      "hex": "#49483e99",
-      "oklch": "oklch(0.3994 0.0163 102.4 / 0.60)"
+      "hex": "#4a6491b3",
+      "oklch": "oklch(0.5025 0.0787 261.0 / 0.70)"
     },
     "highlight": {
       "hex": "#282828",
@@ -157,8 +161,8 @@
       "oklch": "oklch(0.7458 0.1454 293.9)"
     },
     "property": {
-      "hex": "#78dce8",
-      "oklch": "oklch(0.8381 0.0952 205.7)"
+      "hex": "#5ea9ff",
+      "oklch": "oklch(0.7241 0.1466 253.3)"
     },
     "punctuation": {
       "hex": "#cfcfc2",
@@ -169,8 +173,8 @@
       "oklch": "oklch(0.6752 0.2259 5.0)"
     },
     "regex": {
-      "hex": "#f7df1e",
-      "oklch": "oklch(0.8959 0.1823 101.2)"
+      "hex": "#f272d0",
+      "oklch": "oklch(0.7325 0.1899 338.7)"
     }
   },
   "ansi": {

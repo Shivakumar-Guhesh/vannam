@@ -360,6 +360,7 @@ def render_vscode_json(data: dict) -> str:
     canvas = tok(data, "backgrounds", "canvas")
     panel = tok(data, "backgrounds", "panel")
     elevated = tok(data, "backgrounds", "elevated")
+    gutter = tok(data, "backgrounds", "gutter")
     selection = tok(data, "backgrounds", "selection")
     selection_opaque = composite_over(selection, canvas)
     highlight = tok(data, "backgrounds", "highlight")
@@ -523,20 +524,23 @@ def render_vscode_json(data: dict) -> str:
             "breadcrumb.activeSelectionForeground": ac_pri,
             "breadcrumbPicker.background": elevated,
             # Editor Surface & Highlights
+            # Editor Surface & Highlights
             "editor.background": canvas,
             "editor.foreground": fg_pri,
             "editorCursor.foreground": cursor,
             "editorCursor.background": cursor_text,
             "editor.lineHighlightBackground": highlight,
             "editor.selectionBackground": selection,
-            "editor.inactiveSelectionBackground": highlight,
-            "editor.selectionHighlightBackground": highlight,
+            "editor.inactiveSelectionBackground": f"{selection_opaque}80",
+            "editor.selectionHighlightBackground": f"{selection_opaque}55",
             "editor.wordHighlightBackground": highlight,
             "editor.wordHighlightStrongBackground": ac_sub,
             "editor.findMatchBackground": ac_sub,
             "editor.findMatchBorder": ac_pri,
             "editor.findMatchHighlightBackground": highlight,
-            "editorLineNumber.foreground": fg_sub,
+            "editorGutter.background": gutter,
+            "editorGutter.foldingControlForeground": fg_mut,
+            "editorLineNumber.foreground": fg_mut,
             "editorLineNumber.activeForeground": fg_pri,
             "editorIndentGuide.background1": border_sub,
             "editorIndentGuide.activeBackground1": border,
@@ -716,13 +720,20 @@ def render_vscode_json(data: dict) -> str:
                 "settings": {"foreground": ty},
             },
             {
-                "name": "Keyword & Storage",
+                "name": "Keyword & Modifier",
                 "scope": [
                     "keyword",
-                    "storage.type",
                     "storage.modifier",
                 ],
                 "settings": {"foreground": kw},
+            },
+            {
+                "name": "Storage Type (Blue)",
+                "scope": [
+                    "storage.type",
+                    "storage.type.sql",
+                ],
+                "settings": {"foreground": pr},
             },
             {
                 "name": "Operator",
@@ -780,7 +791,7 @@ def render_vscode_json(data: dict) -> str:
                 "settings": {"foreground": fn},
             },
             {
-                "name": "Type, Class, JSX Component & SQL Table",
+                "name": "Type, Class, JSX Component",
                 "scope": [
                     "entity.name.type",
                     "entity.name.class",
@@ -788,8 +799,6 @@ def render_vscode_json(data: dict) -> str:
                     "support.class",
                     "entity.other.inherited-class",
                     "support.class.component",
-                    "constant.other.table-name.sql",
-                    "constant.other.database-name.sql",
                 ],
                 "settings": {"foreground": ty},
             },
@@ -804,7 +813,7 @@ def render_vscode_json(data: dict) -> str:
                 "settings": {"foreground": pm},
             },
             {
-                "name": "Property, Object Key, JSON/YAML Key & SQL Column",
+                "name": "Property, Object Key, JSON/YAML Key",
                 "scope": [
                     "variable.other.property",
                     "variable.other.object.property",
@@ -812,10 +821,64 @@ def render_vscode_json(data: dict) -> str:
                     "support.type.property-name",
                     "entity.other.attribute-name",
                     "entity.name.tag.yaml",
-                    "constant.other.column-name.sql",
-                    "variable.other.sql",
                 ],
                 "settings": {"foreground": pr},
+            },
+            {
+                "name": "SQL Functions",
+                "scope": [
+                    "support.function.sql",
+                    "support.function.scalar.sql",
+                    "support.function.aggregate.sql",
+                    "support.function.string.sql",
+                    "support.function.date.sql",
+                    "support.function.math.sql",
+                ],
+                "settings": {"foreground": fn},
+            },
+            {
+                "name": "SQL Tables & Schemas",
+                "scope": [
+                    "constant.other.table-name.sql",
+                    "constant.other.database-name.sql",
+                    "variable.other.table-name.sql",
+                    "entity.name.type.sql",
+                    "entity.name.section.sql",
+                    "support.other.namespace.sql",
+                ],
+                "settings": {"foreground": ty},
+            },
+            {
+                "name": "SQL Columns",
+                "scope": [
+                    "constant.other.column-name.sql",
+                    "variable.other.sql",
+                    "support.other.column-name.sql",
+                ],
+                "settings": {"foreground": pr},
+            },
+            {
+                "name": "SQL Constants",
+                "scope": ["constant.language.sql"],
+                "settings": {"foreground": cn},
+            },
+            {
+                "name": "SQL Parameters & Placeholders",
+                "scope": [
+                    "variable.parameter.sql",
+                    "constant.other.placeholder.sql",
+                ],
+                "settings": {"foreground": pm},
+            },
+            {
+                "name": "SQL Operators",
+                "scope": [
+                    "keyword.operator.star.sql",
+                    "keyword.operator.comparison.sql",
+                    "keyword.operator.logical.sql",
+                    "keyword.operator.math.sql",
+                ],
+                "settings": {"foreground": op},
             },
             {
                 "name": "YAML Anchor & Alias",
@@ -961,6 +1024,7 @@ def render_dbeaver_epf(data: dict) -> str:
     selection = tok(data, "backgrounds", "selection")
 
     fg_pri = tok(data, "foregrounds", "primary")
+    fg_mut = tok(data, "foregrounds", "muted")
     fg_sub = tok(data, "foregrounds", "subtle")
 
     entries = {
@@ -983,9 +1047,9 @@ def render_dbeaver_epf(data: dict) -> str:
         "/instance/org.eclipse.ui.editors/currentLineColor": to_rgb_csv(
             highlight, canvas
         ),
-        "/instance/org.eclipse.ui.editors/lineNumberColor": to_rgb_csv(fg_sub, canvas),
+        "/instance/org.eclipse.ui.editors/lineNumberColor": to_rgb_csv(fg_mut, canvas),
         "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.command.foreground": to_rgb_csv(
-            tok(data, "syntax", "function"), canvas
+            tok(data, "syntax", "property"), canvas
         ),
         "/instance/org.jkiss.dbeaver.ui.editors.sql/org.jkiss.dbeaver.sql.editor.color.comment.foreground": to_rgb_csv(
             tok(data, "syntax", "comment"), canvas

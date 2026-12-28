@@ -31,7 +31,10 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["light", "dark"],
+      "enum": [
+        "light",
+        "dark"
+      ],
       "description": "Theme polarity: 'light' or 'dark'."
     },
     "version": {
@@ -43,7 +46,14 @@
       "type": "object",
       "description": "Surface and background elevation layers.",
       "additionalProperties": false,
-      "required": ["canvas", "panel", "elevated", "selection", "highlight"],
+      "required": [
+        "canvas",
+        "panel",
+        "elevated",
+        "gutter",
+        "selection",
+        "highlight"
+      ],
       "properties": {
         "canvas": {
           "$ref": "#/$defs/colorToken",
@@ -56,6 +66,10 @@
         "elevated": {
           "$ref": "#/$defs/colorToken",
           "description": "Floating surfaces such as popovers, tooltips, autocomplete menus, and dialogs."
+        },
+        "gutter": {
+          "$ref": "#/$defs/colorToken",
+          "description": "Editor gutter background behind line numbers, folding icons, and git markers."
         },
         "selection": {
           "$ref": "#/$defs/colorToken",
@@ -71,7 +85,12 @@
       "type": "object",
       "description": "Text and icon foreground hierarchy.",
       "additionalProperties": false,
-      "required": ["primary", "muted", "subtle", "inverse"],
+      "required": [
+        "primary",
+        "muted",
+        "subtle",
+        "inverse"
+      ],
       "properties": {
         "primary": {
           "$ref": "#/$defs/colorToken",
@@ -95,7 +114,14 @@
       "type": "object",
       "description": "UI chrome elements including borders, cursors, and scrollbars.",
       "additionalProperties": false,
-      "required": ["border", "borderSubtle", "borderFocus", "cursor", "cursorText", "scrollbar"],
+      "required": [
+        "border",
+        "borderSubtle",
+        "borderFocus",
+        "cursor",
+        "cursorText",
+        "scrollbar"
+      ],
       "properties": {
         "border": {
           "$ref": "#/$defs/colorToken",
@@ -127,7 +153,11 @@
       "type": "object",
       "description": "Interactive and brand accent colors.",
       "additionalProperties": false,
-      "required": ["primary", "secondary", "subtle"],
+      "required": [
+        "primary",
+        "secondary",
+        "subtle"
+      ],
       "properties": {
         "primary": {
           "$ref": "#/$defs/colorToken",
@@ -147,7 +177,12 @@
       "type": "object",
       "description": "Semantic status and diagnostic severity colors.",
       "additionalProperties": false,
-      "required": ["error", "warn", "info", "ok"],
+      "required": [
+        "error",
+        "warn",
+        "info",
+        "ok"
+      ],
       "properties": {
         "error": {
           "$ref": "#/$defs/colorToken",
@@ -171,7 +206,11 @@
       "type": "object",
       "description": "Git and version-control diff status colors.",
       "additionalProperties": false,
-      "required": ["added", "modified", "deleted"],
+      "required": [
+        "added",
+        "modified",
+        "deleted"
+      ],
       "properties": {
         "added": {
           "$ref": "#/$defs/colorToken",
@@ -289,22 +328,70 @@
         "brightWhite"
       ],
       "properties": {
-        "black": { "$ref": "#/$defs/colorToken", "description": "ANSI 0 (normal black)." },
-        "red": { "$ref": "#/$defs/colorToken", "description": "ANSI 1 (normal red)." },
-        "green": { "$ref": "#/$defs/colorToken", "description": "ANSI 2 (normal green)." },
-        "yellow": { "$ref": "#/$defs/colorToken", "description": "ANSI 3 (normal yellow)." },
-        "blue": { "$ref": "#/$defs/colorToken", "description": "ANSI 4 (normal blue)." },
-        "magenta": { "$ref": "#/$defs/colorToken", "description": "ANSI 5 (normal magenta)." },
-        "cyan": { "$ref": "#/$defs/colorToken", "description": "ANSI 6 (normal cyan)." },
-        "white": { "$ref": "#/$defs/colorToken", "description": "ANSI 7 (normal white)." },
-        "brightBlack": { "$ref": "#/$defs/colorToken", "description": "ANSI 8 (bright black / dim text)." },
-        "brightRed": { "$ref": "#/$defs/colorToken", "description": "ANSI 9 (bright red)." },
-        "brightGreen": { "$ref": "#/$defs/colorToken", "description": "ANSI 10 (bright green)." },
-        "brightYellow": { "$ref": "#/$defs/colorToken", "description": "ANSI 11 (bright yellow)." },
-        "brightBlue": { "$ref": "#/$defs/colorToken", "description": "ANSI 12 (bright blue)." },
-        "brightMagenta": { "$ref": "#/$defs/colorToken", "description": "ANSI 13 (bright magenta)." },
-        "brightCyan": { "$ref": "#/$defs/colorToken", "description": "ANSI 14 (bright cyan)." },
-        "brightWhite": { "$ref": "#/$defs/colorToken", "description": "ANSI 15 (bright white)." }
+        "black": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 0 (normal black)."
+        },
+        "red": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 1 (normal red)."
+        },
+        "green": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 2 (normal green)."
+        },
+        "yellow": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 3 (normal yellow)."
+        },
+        "blue": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 4 (normal blue)."
+        },
+        "magenta": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 5 (normal magenta)."
+        },
+        "cyan": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 6 (normal cyan)."
+        },
+        "white": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 7 (normal white)."
+        },
+        "brightBlack": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 8 (bright black / dim text)."
+        },
+        "brightRed": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 9 (bright red)."
+        },
+        "brightGreen": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 10 (bright green)."
+        },
+        "brightYellow": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 11 (bright yellow)."
+        },
+        "brightBlue": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 12 (bright blue)."
+        },
+        "brightMagenta": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 13 (bright magenta)."
+        },
+        "brightCyan": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 14 (bright cyan)."
+        },
+        "brightWhite": {
+          "$ref": "#/$defs/colorToken",
+          "description": "ANSI 15 (bright white)."
+        }
       }
     }
   },
@@ -313,7 +400,10 @@
       "type": "object",
       "description": "Dual-format color token containing sRGB hex and perceptual OKLCH values.",
       "additionalProperties": false,
-      "required": ["hex", "oklch"],
+      "required": [
+        "hex",
+        "oklch"
+      ],
       "properties": {
         "hex": {
           "type": "string",

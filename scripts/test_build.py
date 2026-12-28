@@ -246,6 +246,14 @@ class TestThemeBuild(unittest.TestCase):
                 data["foregrounds"]["primary"]["hex"],
             )
             self.assertEqual(colors["terminal.border"], data["chrome"]["border"]["hex"])
+            self.assertEqual(
+                colors["editorGutter.background"],
+                data["backgrounds"]["gutter"]["hex"],
+            )
+            self.assertEqual(
+                colors["editorLineNumber.foreground"],
+                data["foregrounds"]["muted"]["hex"],
+            )
 
             ansi_map = {
                 "terminal.ansiBlack": "black",
@@ -287,6 +295,8 @@ class TestThemeBuild(unittest.TestCase):
                 "entity.name.tag.yaml",
                 "markup.heading",
                 "markup.inline.raw",
+                "storage.type.sql",
+                "support.function.aggregate.sql",
             ):
                 self.assertIn(expected_scope, all_scopes)
 
