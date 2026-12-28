@@ -20,9 +20,3 @@ Single-file scheme bundle containing both **Vannam Dark** and **Vannam Light** i
 ```
 
 > Tip: Vannam already validates WCAG contrast and Oklab distinctness across all 16 ANSI colors. Setting "adjustIndistinguishableColors": "indexed" (or "never") preserves exact Vannam hues, though "always" also works cleanly.
-
-## Verification Checklist (PowerShell, CMD, WSL)
-
-- PowerShell: Run Get-ChildItem, check syntax colors in PSReadLine, and verify selection highlight (Ctrl+A / mouse drag).
-- CMD: Run dir and verify cursor visibility and prompt contrast in both Dark and Light OS modes.
-- WSL: Run ls --color=auto, git status, and git diff to verify all 16 ANSI normal/bright pairs remain distinct and legible.
