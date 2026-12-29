@@ -153,7 +153,7 @@ vannam/
 │   └── windows-terminal/     # Generated Windows Terminal schemes JSON
 ├── docs/                     # Token schema documentation (docs/token-schema.md)
 ├── dist/                     # Locally packaged .vsix extension output
-├── LICENSE                   # GNU General Public License v3.0
+├── LICENSE                   # Mozilla Public License 2.0
 └── README.md                 # Project overview and installation guide
 ```
 
@@ -163,4 +163,4 @@ vannam/
 
 Copyright (C) 2026 Shivakumar Guhesh
 
-This project is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License v3.0** as published by the Free Software Foundation. See [LICENSE](LICENSE) for details.
+This Source Code Form is subject to the terms of the **Mozilla Public License, v. 2.0**. If a copy of the MPL was not distributed with this file, you can obtain one at <https://mozilla.org/MPL/2.0/>. See [LICENSE](LICENSE) for details.

@@ -15,4 +15,4 @@ A unified **Light** and **Dark** color theme generated from the canonical [Vanna
 
 ## License
 
-Licensed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE).
+Licensed under the **Mozilla Public License 2.0**. See [LICENSE](LICENSE).

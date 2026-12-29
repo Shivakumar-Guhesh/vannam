@@ -4,7 +4,7 @@
   "description": "Unified Light and Dark color theme inspired by Monokai Soda, with a pure white Light mode and matching terminal palette.",
   "version": "0.1.0",
   "publisher": "shivakumar-guhesh",
-  "license": "GPL-3.0-or-later",
+  "license": "MPL-2.0",
   "engines": {
     "vscode": "^1.85.0"
   },
