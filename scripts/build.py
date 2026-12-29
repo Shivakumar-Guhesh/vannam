@@ -730,7 +730,6 @@ def render_vscode_json(data: dict) -> str:
                 "name": "Storage Type (Blue)",
                 "scope": [
                     "storage.type",
-                    "storage.type.sql",
                 ],
                 "settings": {"foreground": pr},
             },
@@ -836,14 +835,21 @@ def render_vscode_json(data: dict) -> str:
                 "settings": {"foreground": fn},
             },
             {
-                "name": "SQL Tables & Schemas",
+                "name": "SQL Tables",
                 "scope": [
                     "constant.other.table-name.sql",
-                    "constant.other.database-name.sql",
                     "variable.other.table-name.sql",
                     "entity.name.type.sql",
+                ],
+                "settings": {"foreground": cn},
+            },
+            {
+                "name": "SQL Schemas & Data Types",
+                "scope": [
+                    "constant.other.database-name.sql",
                     "entity.name.section.sql",
                     "support.other.namespace.sql",
+                    "storage.type.sql",
                 ],
                 "settings": {"foreground": ty},
             },
@@ -1049,13 +1055,10 @@ def render_dbeaver_epf(data: dict) -> str:
 
     df_add = composite_over(tok(data, "diff", "added"), canvas)
     df_mod = composite_over(tok(data, "diff", "modified"), canvas)
-    df_del = composite_over(tok(data, "diff", "deleted"), canvas)
 
-    # Soft tinted cell backgrounds so primary foreground text stays legible.
-    grid_add_bg = to_rgb_csv(f"{df_add}38", canvas)
-    grid_mod_bg = to_rgb_csv(f"{df_mod}38", canvas)
-    grid_del_bg = to_rgb_csv(f"{df_del}38", canvas)
-    grid_err_bg = to_rgb_csv(f"{composite_over(d_err, canvas)}38", canvas)
+    # Soft tinted backgrounds for Navigator status nodes so primary text stays legible.
+    nav_add_bg = to_rgb_csv(f"{df_add}38", canvas)
+    nav_mod_bg = to_rgb_csv(f"{df_mod}38", canvas)
 
     eclipse_theme_id = (
         "org.eclipse.e4.ui.css.theme.e4_dark"
@@ -1169,10 +1172,10 @@ def render_dbeaver_epf(data: dict) -> str:
             tok(data, "syntax", "parameter"), canvas
         ),
         "org.jkiss.dbeaver.sql.editor.color.table.foreground": to_rgb_csv(
-            tok(data, "syntax", "type"), canvas
+            tok(data, "syntax", "constant"), canvas
         ),
         "org.jkiss.dbeaver.sql.editor.color.table.alias.foreground": to_rgb_csv(
-            tok(data, "syntax", "parameter"), canvas
+            tok(data, "syntax", "variable"), canvas
         ),
         "org.jkiss.dbeaver.sql.editor.color.column.foreground": to_rgb_csv(
             tok(data, "syntax", "property"), canvas
@@ -1191,104 +1194,6 @@ def render_dbeaver_epf(data: dict) -> str:
         ),
         "org.jkiss.dbeaver.sql.editor.color.semanticError.foreground": to_rgb_csv(
             d_err, canvas
-        ),
-        # DBeaver Result Grid ColorDefinitions (legacy sql.resultset + 26.x data.grid)
-        "org.jkiss.dbeaver.sql.resultset.color.selection.background": to_rgb_csv(
-            selection, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.selection.foreground": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.cell.odd.background": to_rgb_csv(
-            panel, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.preview.background": to_rgb_csv(
-            elevated, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.cell.modified.background": grid_mod_bg,
-        "org.jkiss.dbeaver.sql.resultset.color.cell.error.background": grid_err_bg,
-        "org.jkiss.dbeaver.sql.resultset.color.cell.new.background": grid_add_bg,
-        "org.jkiss.dbeaver.sql.resultset.color.cell.deleted.background": grid_del_bg,
-        "org.jkiss.dbeaver.sql.resultset.color.cell.readonly.background": to_rgb_csv(
-            gutter, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.cell.matched.background": to_rgb_csv(
-            ac_sub, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.lines.normal": to_rgb_csv(
-            border_sub, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.lines.selected": to_rgb_csv(
-            border, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.header.background": to_rgb_csv(
-            panel, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.header.foreground": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.header.selected.background": to_rgb_csv(
-            elevated, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.header.border": to_rgb_csv(
-            border, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.null.foreground": to_rgb_csv(
-            fg_sub, canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.binary.foreground": to_rgb_csv(
-            tok(data, "syntax", "regex"), canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.boolean.foreground": to_rgb_csv(
-            tok(data, "syntax", "constant"), canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.datetime.foreground": to_rgb_csv(
-            tok(data, "syntax", "type"), canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.numeric.foreground": to_rgb_csv(
-            tok(data, "syntax", "number"), canvas
-        ),
-        "org.jkiss.dbeaver.sql.resultset.color.string.foreground": to_rgb_csv(
-            tok(data, "syntax", "string"), canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.added": grid_add_bg,
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.deleted": grid_del_bg,
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.even": to_rgb_csv(
-            canvas, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.header": to_rgb_csv(
-            panel, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.modified": grid_mod_bg,
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.null": to_rgb_csv(
-            elevated, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.odd": to_rgb_csv(
-            panel, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.readonly": to_rgb_csv(
-            gutter, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.background.selected": to_rgb_csv(
-            selection, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.header": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.null": to_rgb_csv(
-            fg_sub, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.odd": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.foreground.selected": to_rgb_csv(
-            fg_pri, canvas
-        ),
-        "org.jkiss.dbeaver.ui.editors.data.grid.color.lines": to_rgb_csv(
-            border_sub, canvas
         ),
         # DBeaver ER Diagram ColorDefinitions
         "org.jkiss.dbeaver.erd.diagram.background": to_rgb_csv(canvas, canvas),
@@ -1315,8 +1220,8 @@ def render_dbeaver_epf(data: dict) -> str:
         ),
         # DBeaver Navigator ColorDefinitions
         "org.jkiss.dbeaver.ui.navigator.node.foreground": to_rgb_csv(fg_pri, canvas),
-        "org.jkiss.dbeaver.ui.navigator.node.new.background": grid_add_bg,
-        "org.jkiss.dbeaver.ui.navigator.node.modified.background": grid_mod_bg,
+        "org.jkiss.dbeaver.ui.navigator.node.new.background": nav_add_bg,
+        "org.jkiss.dbeaver.ui.navigator.node.modified.background": nav_mod_bg,
         "org.jkiss.dbeaver.ui.navigator.node.transient.foreground": to_rgb_csv(
             fg_mut, canvas
         ),

@@ -344,12 +344,6 @@ class TestThemeBuild(unittest.TestCase):
                 ],
                 build.to_rgb_csv(data["syntax"]["keyword"]["hex"], canvas),
             )
-            self.assertEqual(
-                prefs[
-                    f"{wb}/org.jkiss.dbeaver.ui.editors.data.grid.color.background.even"
-                ],
-                build.to_rgb_csv(canvas, canvas),
-            )
 
             for sql_key, token_group, token_key in (
                 ("text.background", "backgrounds", "canvas"),
@@ -362,7 +356,9 @@ class TestThemeBuild(unittest.TestCase):
                 ("datatype.foreground", "syntax", "type"),
                 ("parameter.foreground", "syntax", "parameter"),
                 ("semanticError.foreground", "diagnostics", "error"),
-                ("table.foreground", "syntax", "type"),
+                ("table.foreground", "syntax", "constant"),
+                ("table.alias.foreground", "syntax", "variable"),
+                ("schema.foreground", "syntax", "type"),
                 ("column.foreground", "syntax", "property"),
             ):
                 self.assertEqual(
@@ -370,20 +366,11 @@ class TestThemeBuild(unittest.TestCase):
                     build.to_rgb_csv(data[token_group][token_key]["hex"], canvas),
                 )
 
-            # Result Grid ColorDefinitions (stored in org.eclipse.ui.workbench)
-            for rs_key, token_group, token_key in (
-                ("selection.background", "backgrounds", "selection"),
-                ("selection.foreground", "foregrounds", "primary"),
-                ("cell.odd.background", "backgrounds", "panel"),
-                ("header.background", "backgrounds", "panel"),
-                ("header.foreground", "foregrounds", "primary"),
-                ("null.foreground", "foregrounds", "subtle"),
-                ("numeric.foreground", "syntax", "number"),
-                ("string.foreground", "syntax", "string"),
-            ):
-                self.assertEqual(
-                    prefs[f"{wb}/org.jkiss.dbeaver.sql.resultset.color.{rs_key}"],
-                    build.to_rgb_csv(data[token_group][token_key]["hex"], canvas),
+            # Result / Data Grid should remain uncustomized (DBeaver native defaults)
+            for pref_key in prefs:
+                self.assertNotIn("org.jkiss.dbeaver.sql.resultset.color.", pref_key)
+                self.assertNotIn(
+                    "org.jkiss.dbeaver.ui.editors.data.grid.color.", pref_key
                 )
 
             # CSS artifact
@@ -491,6 +478,34 @@ class TestThemeBuild(unittest.TestCase):
                     else [rule["scope"]]
                 )
             }
+
+            scope_colors = {}
+            for rule in theme["tokenColors"]:
+                scopes = (
+                    rule["scope"]
+                    if isinstance(rule["scope"], list)
+                    else [rule["scope"]]
+                )
+                for s in scopes:
+                    scope_colors[s] = rule["settings"]["foreground"]
+
+            self.assertEqual(
+                scope_colors["constant.other.table-name.sql"],
+                data["syntax"]["constant"]["hex"],
+            )
+            self.assertEqual(
+                scope_colors["constant.other.database-name.sql"],
+                data["syntax"]["type"]["hex"],
+            )
+            self.assertEqual(
+                scope_colors["storage.type.sql"],
+                data["syntax"]["type"]["hex"],
+            )
+            self.assertEqual(
+                scope_colors["constant.other.column-name.sql"],
+                data["syntax"]["property"]["hex"],
+            )
+
             for expected_scope in (
                 "entity.name.function",
                 "support.class.component",

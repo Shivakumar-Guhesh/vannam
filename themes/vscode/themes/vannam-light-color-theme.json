@@ -308,8 +308,7 @@
     {
       "name": "Storage Type (Blue)",
       "scope": [
-        "storage.type",
-        "storage.type.sql"
+        "storage.type"
       ],
       "settings": {
         "foreground": "#0956d6"
@@ -447,14 +446,23 @@
       }
     },
     {
-      "name": "SQL Tables & Schemas",
+      "name": "SQL Tables",
       "scope": [
         "constant.other.table-name.sql",
-        "constant.other.database-name.sql",
         "variable.other.table-name.sql",
-        "entity.name.type.sql",
+        "entity.name.type.sql"
+      ],
+      "settings": {
+        "foreground": "#7c2ae8"
+      }
+    },
+    {
+      "name": "SQL Schemas & Data Types",
+      "scope": [
+        "constant.other.database-name.sql",
         "entity.name.section.sql",
-        "support.other.namespace.sql"
+        "support.other.namespace.sql",
+        "storage.type.sql"
       ],
       "settings": {
         "foreground": "#007791"
